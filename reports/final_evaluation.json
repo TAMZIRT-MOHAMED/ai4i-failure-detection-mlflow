@@ -1,0 +1,26 @@
+{
+  "run_id": "64e55cb39e714e85a0938122fbfe8564",
+  "selected_run_id": "e4c73e29caef4cef911629623a5d5bf4",
+  "model_uri": "models:/m-202515fafd444cf8a98634f0c50441ec",
+  "dataset_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+  "cv_folds_sha256": "4531b4eeb7fdbe1ffb74de275f0a9830a580033549109a50ea21309a6d4c2c29",
+  "decision_threshold": 0.5,
+  "test_observations": 2000,
+  "metrics": {
+    "test_average_precision": 0.7822218099742915,
+    "test_precision": 0.9,
+    "test_recall": 0.5294117647058824,
+    "test_false_positives": 4.0,
+    "test_false_negatives": 32.0
+  },
+  "confusion_matrix": [
+    [
+      1928,
+      4
+    ],
+    [
+      32,
+      36
+    ]
+  ]
+}

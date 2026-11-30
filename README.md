@@ -2,7 +2,7 @@
 
 **Auteurs · Salma SAID et Mohamed TAMZIRT**
 
-Le mini-projet vise à détecter une défaillance au moment de l’observation. Nous comparerons plusieurs classifieurs, suivrons leurs paramètres et leurs métriques dans MLflow, puis sauvegarderons le pipeline retenu.
+Le mini-projet vise à détecter une défaillance au moment de l’observation. La référence, la régression logistique et la forêt aléatoire sont comparées dans MLflow. Le pipeline retenu est sauvegardé et rechargé pour prédire dans une nouvelle session.
 
 Le jeu de données synthétique UCI AI4I 2020 contient 10 000 observations, dont 339 défaillances. La cible binaire est `Machine failure`. Les six entrées sont le type de produit, les températures de l’air et du procédé, la vitesse de rotation, le couple et l’usure de l’outil. Les identifiants et les indicateurs `TWF`, `HDF`, `PWF`, `OSF` et `RNF` sont exclus des entrées. Le CSV, son empreinte et sa licence sont décrits dans la [documentation des données](data/README.md).
 
@@ -20,7 +20,7 @@ Pour activer l’environnement dans le terminal, utiliser `source .venv/bin/acti
 Dans ce terminal, démarrer le serveur MLflow local.
 
 ```bash
-.venv/bin/mlflow server --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5001
+.venv/bin/mlflow server --backend-store-uri sqlite:///mlflow.db --artifacts-destination ./mlartifacts --serve-artifacts --host 127.0.0.1 --port 5001 --workers 1
 ```
 
 Dans un deuxième terminal, depuis la racine du dépôt, lancer la référence.
@@ -45,9 +45,40 @@ La séparation stratifiée avec `random_state=42` réserve 2 000 observations (2
 
 Le run `baseline-prior` a obtenu une Average Precision moyenne de **0,033875** sur les cinq plis. La proportion de défaillances est de **3,39 %** sur l’ensemble du CSV.
 
-## Travaux prévus
+La forêt standard est sélectionnée avec une Average Precision moyenne de **0,777846** en validation. Son évaluation finale donne **0,782222** d’Average Precision, **0,90** de précision et **0,529412** de rappel au seuil de 0,5, avec 4 fausses alertes et 32 pannes manquées. [Comparaison](reports/validation.csv) · [Sélection](reports/selection.json) · [Résultat final](reports/final_evaluation.json)
 
-Comparer une régression logistique et une forêt aléatoire sur les mêmes plis de développement, puis sélectionner le modèle selon l’Average Precision moyenne. Évaluer le pipeline retenu sur le jeu de test réservé, le sauvegarder dans MLflow et vérifier son rechargement.
+## Parcours complet des tâches
+
+Avec le serveur démarré, entraîner les deux configurations de chaque famille depuis la racine. Les runs partagent les mêmes plis. Le paramètre `--variant standard` ou `--variant balanced` permet de lancer une seule configuration.
+
+```bash
+env MLFLOW_TRACKING_URI=http://127.0.0.1:5001 .venv/bin/python -m src.train --family rf --author mt
+env MLFLOW_TRACKING_URI=http://127.0.0.1:5001 .venv/bin/python -m src.train --family logreg --author ss
+env MLFLOW_TRACKING_URI=http://127.0.0.1:5001 .venv/bin/python -m src.compare
+env MLFLOW_TRACKING_URI=http://127.0.0.1:5001 .venv/bin/python -m src.finalize
+```
+
+La finalisation réutilise les résultats déjà calculés lors d’une reprise. Pour présenter les résultats existants et vérifier le rechargement dans une nouvelle session, lancer la démonstration.
+
+```bash
+env MLFLOW_TRACKING_URI=http://127.0.0.1:5001 .venv/bin/python -m src.demo
+```
+
+Pour prédire sur un nouveau CSV comportant les six entrées, utiliser `src.predict`.
+
+```bash
+env MLFLOW_TRACKING_URI=http://127.0.0.1:5001 .venv/bin/python -m src.predict --input chemin/observations.csv --output predictions.csv
+```
+
+Les rapports de résultats sont conservés dans le dépôt. Les modèles et les artefacts sont stockés par MLflow localement. Le second ordinateur utilise l’URL du poste hôte pour y accéder. Les tests de rechargement ont été réalisés depuis deux processus et deux répertoires du même poste. Le contrôle entre les deux ordinateurs physiques et la répétition du binôme restent à effectuer. [Suivi commun](docs/tasks/task_3_mohamed.md) · [Plan et comptes rendus des tâches](docs/plan.md)
+
+Pour une nouvelle installation MLflow indépendante, ajouter `--reports-dir /tmp/ai4i-resultats` aux commandes `src.compare`, `src.finalize` et `src.demo`. Ce dossier regroupera les rapports et les identifiants propres à cette installation.
+
+Les tests de reprise de l’évaluation finale se lancent avec cette commande.
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
 
 ## Première publication sur GitHub
 

@@ -1,0 +1,20 @@
+{
+  "selected_run_id": "e4c73e29caef4cef911629623a5d5bf4",
+  "run_name": "rf-standard-mt",
+  "model_config": {
+    "family": "rf",
+    "variant": "standard"
+  },
+  "dataset_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+  "cv_folds_sha256": "4531b4eeb7fdbe1ffb74de275f0a9830a580033549109a50ea21309a6d4c2c29",
+  "decision_threshold": 0.5,
+  "criterion": "cv_average_precision_mean",
+  "validation_metrics": {
+    "cv_average_precision_mean": 0.7778461067846746,
+    "cv_average_precision_std": 0.02445276038007406,
+    "cv_precision_mean": 0.880591923289692,
+    "cv_recall_mean": 0.49818181818181817,
+    "cv_false_positives_total": 19.0,
+    "cv_false_negatives_total": 136.0
+  }
+}

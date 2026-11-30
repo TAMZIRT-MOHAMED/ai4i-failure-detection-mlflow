@@ -15,5 +15,6 @@ __pycache__/
 *.sqlite3-*
 mlruns/
 mlartifacts/
+.finalize.lock
 
 /data/ai4i+2020+predictive+maintenance+dataset.zip

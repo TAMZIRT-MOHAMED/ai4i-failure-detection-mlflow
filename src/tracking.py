@@ -4,7 +4,7 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 import mlflow
 from mlflow.tracking import MlflowClient
@@ -81,6 +81,21 @@ def require_artifact_access(experiment):
                 "Cette expérience utilise le serveur d’artefacts. Définir "
                 "MLFLOW_TRACKING_URI avec son URL HTTP, par exemple http://127.0.0.1:5001."
             )
+
+
+def read_artifact_json(run_id, artifact_path):
+    with TemporaryDirectory(prefix="ai4i-artifact-") as directory:
+        downloaded = MlflowClient().download_artifacts(run_id, artifact_path, directory)
+        return json.loads(Path(downloaded).read_text())
+
+
+def write_json(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        json.dump(content, stream, ensure_ascii=False, indent=2, allow_nan=False)
+        stream.write("\n")
+    temporary.replace(path)
 
 
 def main():

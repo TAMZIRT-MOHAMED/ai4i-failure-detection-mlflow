@@ -1,20 +1,20 @@
+import argparse
 import json
-import os
 
 import mlflow
-from sklearn.dummy import DummyClassifier
 
+from src.models import VARIANTS, build_model
+from src.tracking import (
+    configure_tracking,
+    log_protocol,
+    log_validation_scores,
+    require_artifact_access,
+    source_snapshot,
+)
+# Preserve the notebook's original import path.
 from src.validation import (
-    CV_SHUFFLE,
     DATA_PATH,
-    DECISION_THRESHOLD,
-    FEATURES,
-    POSITIVE_LABEL,
-    RANDOM_STATE,
-    TARGET,
-    TEST_SIZE,
     evaluate_validation,
-    folds_sha256,
     load_dataset,
     split_dataset,
     summarize_validation,
@@ -22,53 +22,53 @@ from src.validation import (
 )
 
 
-def main():
+def train_candidate(family, variant, author):
     data, dataset_sha256 = load_dataset()
     X_dev, _, y_dev, _ = split_dataset(data)
-
-    model = DummyClassifier(strategy="prior")
     folds = validation_folds(X_dev, y_dev)
-    scores = evaluate_validation(model, X_dev, y_dev, folds)
-    summary = summarize_validation(scores)
-
-    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db"))
-    mlflow.set_experiment("ai4i-failure-detection")
-    with mlflow.start_run(run_name="baseline-prior") as run:
+    model = build_model(family, variant)
+    experiment = configure_tracking()
+    if family != "baseline":
+        require_artifact_access(experiment)
+    name = "baseline-prior" if family == "baseline" else f"{family}-{variant}-{author}"
+    with mlflow.start_run(run_name=name) as run:
+        mlflow.set_tags(
+            {"stage": "validation", "family": family, "variant": variant, "author": author}
+        )
+        log_protocol(dataset_sha256, X_dev, folds)
+        classifier = model if family == "baseline" else model.named_steps["classifier"]
         mlflow.log_params(
             {
-                "classifier": type(model).__name__,
-                "strategy": model.strategy,
-                "target": TARGET,
-                "features": json.dumps(FEATURES),
-                "positive_label": POSITIVE_LABEL,
-                "decision_threshold": DECISION_THRESHOLD,
-                "random_state": RANDOM_STATE,
-                "test_size": TEST_SIZE,
-                "split_stratified": True,
-                "cv_splitter": "StratifiedKFold",
-                "cv_folds": len(folds),
-                "cv_shuffle": CV_SHUFFLE,
-                "cv_folds_sha256": folds_sha256(X_dev, folds),
-                "dataset_path": DATA_PATH.as_posix(),
-                "dataset_sha256": dataset_sha256,
+                "classifier": type(classifier).__name__,
+                "model_config": json.dumps({"family": family, "variant": variant}),
+                **{f"model__{key}": value for key, value in classifier.get_params().items()},
             }
         )
-        for index in range(len(folds)):
-            mlflow.log_metrics(
-                {f"cv_{metric}": float(values[index]) for metric, values in scores.items()},
-                step=index + 1,
+        scores = evaluate_validation(model, X_dev, y_dev, folds)
+        log_validation_scores(scores)
+        mlflow.log_metric("failure_prevalence", float(data["Machine failure"].mean()))
+        if family != "baseline":
+            mlflow.log_dict(source_snapshot(), "source.json")
+            mlflow.log_dict(
+                {metric: values.tolist() for metric, values in scores.items()}, "fold_scores.json"
             )
-        mlflow.log_metrics(
-            {
-                **summary,
-                "failure_prevalence": float(data[TARGET].eq(POSITIVE_LABEL).mean()),
-            }
-        )
+    mean_ap = summarize_validation(scores)["cv_average_precision_mean"]
+    print(f"Run {name} {run.info.run_id} | Average Precision moyenne : {mean_ap:.6f}")
+    return run.info.run_id
 
-    print(
-        f"Run MLflow {run.info.run_id} | "
-        f"Average Precision moyenne : {summary['cv_average_precision_mean']:.6f}"
-    )
+
+def main():
+    parser = argparse.ArgumentParser(description="Évaluer les candidats sur les cinq plis communs.")
+    parser.add_argument("--family", choices=["baseline", "logreg", "rf"], default="baseline")
+    parser.add_argument("--variant", choices=[*VARIANTS, "all"], default="all")
+    parser.add_argument("--author", choices=["ss", "mt"])
+    args = parser.parse_args()
+    author = args.author or {"baseline": "binome", "logreg": "ss", "rf": "mt"}[args.family]
+    variants = VARIANTS if args.variant == "all" else [args.variant]
+    if args.family == "baseline":
+        variants = ["standard"]
+    for variant in variants:
+        train_candidate(args.family, variant, author)
 
 
 if __name__ == "__main__":
