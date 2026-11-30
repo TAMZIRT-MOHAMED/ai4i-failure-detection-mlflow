@@ -12,7 +12,7 @@
 
 | Issue GitHub | Responsable | Dépend de | Livrable vérifiable | Effort estimé |
 | --- | --- | --- | --- | --- |
-| 1. **Fixer le protocole commun de validation** | Binôme | — | Une fiche versionnée fixe la cible `Machine failure`, les six entrées de `FEATURES`, le découpage stratifié 80/20, les cinq plis et la graine 42. Les deux ordinateurs retrouvent les mêmes indices de plis depuis le même CSV. La fiche indique l’Average Precision moyenne comme critère de sélection, le seuil de 0,5 pour la précision et le rappel, et le format de nommage `famille-variante-initiales`. | 1 h 30 chacun |
+| 1. **[Fixer le protocole commun de validation](tasks/task_1_binom.md)** | Binôme | — | Une fiche versionnée fixe la cible `Machine failure`, les six entrées de `FEATURES`, le découpage stratifié 80/20, les cinq plis et la graine 42. Les deux ordinateurs retrouvent les mêmes indices de plis depuis le même CSV. La fiche indique l’Average Precision moyenne comme critère de sélection, le seuil de 0,5 pour la précision et le rappel, et le format de nommage `famille-variante-initiales`. | 1 h 30 chacun |
 | 2. **Compléter l’analyse des données de développement** | Salma | 1 | Le notebook s’exécute de bout en bout et présente les distributions des six entrées par classe, les effectifs et les valeurs manquantes. Salma partage une synthèse des choix de prétraitement avec Mohamed. | 2 h |
 | 3. **Configurer un suivi MLflow commun** | Mohamed | 1 | Chacun enregistre un run d’essai depuis son ordinateur et voit les deux runs dans l’expérience `ai4i-failure-detection` sur le même serveur local. Mohamed fournit à Salma l’adresse de suivi et un exemple de journalisation des paramètres et métriques. | 2 h 30 |
 | 4. **Construire le pipeline de régression logistique** | Salma | 1, 2 | Le pipeline encode `Type` et standardise les cinq mesures. Un essai sur un pli montre que le prétraitement est ajusté sur les observations d’entraînement du pli et que le pipeline produit les probabilités de la classe `1` sur sa partie validation. | 3 h |
@@ -25,7 +25,7 @@
 
 ## Résultats à échanger
 
-Les pipelines prennent en entrée `Type` et les cinq mesures de fonctionnement. Les identifiants `UDI` et `Product ID` et les indicateurs `TWF`, `HDF`, `PWF`, `OSF` et `RNF` sont exclus de la liste `FEATURES`. [Liste des entrées](../src/train.py#L14-L22)
+Les pipelines prennent en entrée `Type` et les cinq mesures de fonctionnement. Les identifiants `UDI` et `Product ID` et les indicateurs `TWF`, `HDF`, `PWF`, `OSF` et `RNF` sont exclus de la liste `FEATURES`. [Liste des entrées](../src/validation.py)
 
 Salma transmet ses choix de prétraitement à Mohamed, qui lui fournit l’adresse du serveur MLflow commun et les noms de paramètres et de métriques à employer. Pour chaque configuration, chacun remet l’identifiant du run, le commit, l’empreinte du CSV, les hyperparamètres et les résultats des cinq plis dans le même ordre. L’Average Precision se calcule à partir des probabilités de la classe `1`. La précision, le rappel et les comptes de fausses alertes et de pannes manquées se rapportent au seuil convenu.
 
