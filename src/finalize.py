@@ -1,12 +1,20 @@
 import argparse
-import fcntl
 import json
+import os
+import warnings
+from contextlib import contextmanager
 from importlib.metadata import version
 from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 import mlflow
 import mlflow.sklearn
 import pandas as pd
+from mlflow.exceptions import MlflowException
 from mlflow.models import infer_signature
 from mlflow.tracking import MlflowClient
 
@@ -32,6 +40,29 @@ from src.validation import (
 REPORTS = Path("reports")
 
 
+@contextmanager
+def exclusive_lock(path):
+    with path.open("a+b") as lock:
+        if os.name == "nt":
+            # msvcrt.locking locks bytes from the current file position.
+            if lock.tell() == 0:
+                lock.write(b"\0")
+                lock.flush()
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            try:
+                yield
+            finally:
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            try:
+                yield
+            finally:
+                fcntl.flock(lock, fcntl.LOCK_UN)
+
+
 def publish_evaluation(result):
     with mlflow.start_run(run_id=result["run_id"]):
         mlflow.log_metrics(result["metrics"])
@@ -48,7 +79,21 @@ def finalize(reports):
         result = json.loads(final_path.read_text())
         if result["selected_run_id"] != selection["selected_run_id"]:
             raise ValueError("Le test final est déjà associé à une autre sélection.")
-        if client.get_run(result["run_id"]).info.status != "FINISHED":
+        try:
+            final_run = client.get_run(result["run_id"])
+        except MlflowException as error:
+            if error.error_code != "RESOURCE_DOES_NOT_EXIST":
+                raise
+            # The historical result is local, but its run is on another server.
+            # Reuse the recorded scores without evaluating the test set again.
+            warnings.warn(
+                "Run final absent du serveur MLflow actuel : résultats historiques "
+                "réutilisés depuis final_evaluation.json, sans nouvelle évaluation.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            return result
+        if final_run.info.status != "FINISHED":
             publish_evaluation(result)
         return result
 
@@ -156,8 +201,7 @@ def main():
     parser.add_argument("--reports-dir", type=Path, default=REPORTS)
     reports = parser.parse_args().reports_dir
     reports.mkdir(parents=True, exist_ok=True)
-    with (reports / ".finalize.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with exclusive_lock(reports / ".finalize.lock"):
         result = finalize(reports)
     print(json.dumps(result, indent=2, ensure_ascii=False))
 

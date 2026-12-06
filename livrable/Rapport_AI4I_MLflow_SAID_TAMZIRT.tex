@@ -1,0 +1,751 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifTUTeX
+  \usepackage{fontspec}
+  \usepackage[french]{babel}
+  \usepackage{libertinus}
+  \setmonofont[Scale=0.88]{Libertinus Mono}
+  \usepackage{amsmath}
+\else
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[french]{babel}
+  \IfFileExists{libertinus.sty}{
+    \usepackage{libertinus}
+  }{
+    \usepackage{lmodern}
+  }
+  \usepackage{amsmath,amssymb}
+\fi
+
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm,headheight=15pt,footskip=24pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.05}
+\emergencystretch=1.5em
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{seqsplit}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyAccent,
+  urlcolor=NavyAccent,
+  citecolor=NavyAccent,
+  pdftitle={Détection de défaillances industrielles avec suivi des expériences MLflow},
+  pdfauthor={SAID Salma et TAMZIRT Mohamed}
+]{hyperref}
+
+% Permet la coupure de ligne propre sur les chemins et identifiants longs
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\=\do\:}
+\makeatother
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\idcode}[1]{{\small\texttt{\seqsplit{#1}}}}
+
+% Palette sobre : texte noir, bleu marine discret pour titres et liens
+\definecolor{NavyAccent}{HTML}{1B365D}
+\definecolor{SlateLine}{HTML}{CBD5E0}
+\definecolor{CodeBg}{HTML}{F7FAFC}
+\definecolor{NoteBg}{HTML}{F0F4F8}
+
+% Configuration des titres (3 niveaux maximum)
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\titleformat{\section}
+  {\Large\bfseries\color{NavyAccent}}
+  {\thesection.}{0.6em}{}
+\titleformat{\subsection}
+  {\large\bfseries\color{NavyAccent}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{NavyAccent}}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{5pt plus 2pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{7pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+% En-têtes et pieds de page discrets
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{black!70}ENSA Al Hoceïma --- Cloud DevOps MLOps DataOps}
+\fancyhead[R]{\small\color{black!70}AI4I~2020 \& MLflow}
+\fancyfoot[C]{\small\color{black!70}Page \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Style des légendes
+\captionsetup{
+  font=small,
+  labelfont={bf,color=NavyAccent},
+  justification=centering,
+  skip=5pt
+}
+
+% Style des extraits de code et commandes
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{SlateLine},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=5pt,
+  belowskip=5pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt
+}
+
+% Boîte sobre pour les notes méthodologiques / rappels factuels
+\newtcolorbox{notebox}[1][]{
+  colback=NoteBg,
+  colframe=NavyAccent,
+  boxrule=0.6pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=5pt,
+  bottom=5pt,
+  fonttitle=\bfseries\small\color{NavyAccent},
+  title={#1}
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ============================================================================
+% A. PAGE DE GARDE
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  \begin{minipage}[c]{0.42\textwidth}
+    \centering
+    \includegraphics[height=2.3cm]{../asset/logos/uae_logo.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.42\textwidth}
+    \centering
+    \includegraphics[height=2.1cm]{../asset/logos/ensah_logo.png}
+  \end{minipage}
+
+  \vspace{1.0cm}
+  {\large\textsc{Université Abdelmalek Essaâdi}}\\[0.25cm]
+  {\Large\bfseries École Nationale des Sciences Appliquées d'Al Hoceïma (ENSAH)}
+
+  \vspace{1.3cm}
+  \rule{\textwidth}{0.8pt}\\[0.35cm]
+  {\large\bfseries Rapport académique de mini-projet}\\[0.2cm]
+  {\normalsize Module : \textbf{Cloud DevOps MLOps DataOps}}
+  \rule{\textwidth}{0.8pt}
+
+  \vspace{1.7cm}
+  {\Huge\bfseries\color{NavyAccent} Détection de défaillances industrielles\\[0.35cm] avec suivi des expériences MLflow\par}
+
+  \vspace{1.0cm}
+  {\normalsize Conception d'un protocole expérimental sans fuite de données, comparaison reproductible sous MLflow et rechargement du pipeline sur le jeu UCI AI4I~2020.}
+
+  \vspace{2.2cm}
+  \begin{tabularx}{0.90\textwidth}{>{\bfseries}l X}
+    Auteurs : & SAID Salma et TAMZIRT Mohamed \\
+    \addlinespace[6pt]
+    Encadrante : & Prof. ROUTAIB Hayat \\
+    \addlinespace[6pt]
+    Établissement : & ENSA Al Hoceïma \\
+    \addlinespace[6pt]
+    Année universitaire : & 2026--2027 \\
+    \addlinespace[6pt]
+    Dépôt GitHub : & \href{https://github.com/TAMZIRT-MOHAMED/ai4i-failure-detection-mlflow}{\texttt{https://github.com/TAMZIRT-MOHAMED/}\newline\texttt{ai4i-failure-detection-mlflow}} \\
+  \end{tabularx}
+
+  \vfill
+  {\small\color{black!70} Al Hoceïma --- Année universitaire 2026--2027}
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% B. RÉSUMÉ ET SOMMAIRE
+% ============================================================================
+\newpage
+\setcounter{page}{2}
+
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+
+Ce rapport présente la conception, l'implémentation et l'évaluation d'un pipeline de détection de défaillances industrielles instrumenté par MLflow dans le cadre du module \textit{Cloud DevOps MLOps DataOps}. L'étude s'appuie sur le jeu de données synthétique UCI AI4I~2020 composé de $10\,000$ observations et de $14$ colonnes, marqué par un fort déséquilibre de classe ($339$ défaillances, soit $3{,}39\,\%$). Afin de détecter une panne au moment de l'observation sans biais méthodologique, nous retenons uniquement la cible binaire \texttt{Machine failure} et les six variables d'entrée physiques et catégorielles (\code{Type}, températures, vitesse de rotation, couple et usure de l'outil), en excluant les identifiants ainsi que les cinq indicateurs de modes de défaillance (\code{TWF}, \code{HDF}, \code{PWF}, \code{OSF}, \code{RNF}).
+
+Un protocole commun reproductible a été figé avant toute modélisation : découpage stratifié $80/20$ (graine $42$) isolant $8\,000$ observations de développement et $2\,000$ observations de test final, puis validation croisée stratifiée à cinq plis communs vérifiés par empreinte SHA-256. Chaque candidat encapsule son prétraitement dans un \code{Pipeline} scikit-learn ajusté strictement à l'intérieur des plis d'entraînement. Cinq configurations ont été enregistrées et comparées dans l'expérience MLflow \code{ai4i-failure-detection} selon l'Average Precision moyenne : une référence a priori (\code{baseline-prior} : $0{,}033875$), deux régressions logistiques (\code{logreg-standard-ss} : $0{,}468609$ ; \code{logreg-balanced-ss} : $0{,}440897$) et deux forêts aléatoires (\code{rf-standard-mt} : $0{,}777846 \pm 0{,}024453$ ; \code{rf-balanced-mt} : $0{,}747291 \pm 0{,}030350$).
+
+La forêt aléatoire standard (\code{rf-standard-mt}) a été sélectionnée de façon déterministe, réentraînée sur l'ensemble du développement et évaluée une unique fois sur le jeu de test réservé. Elle obtient une Average Precision finale de $0{,}782222$ et, au seuil fixe de $0{,}5$, une précision de $0{,}9000$ pour un rappel de $0{,}529412$ ($36$ pannes détectées, $4$ fausses alertes et $32$ pannes manquées). Le pipeline complet a été sérialisé avec \code{cloudpickle} sous MLflow (\code{models:/m-202515fafd444cf8a98634f0c50441ec}) puis rechargé avec succès dans une nouvelle session Python à $10^{-12}$ près sur les probabilités prédites.
+
+\vspace{0.4cm}
+\noindent\textbf{Mots-clés :} maintenance prédictive, AI4I~2020, MLflow, validation croisée stratifiée, forêt aléatoire, Average Precision, reproductibilité MLOps.
+
+\vspace{0.5cm}
+\tableofcontents
+
+\newpage
+
+% ============================================================================
+% C. INTRODUCTION ET OBJECTIFS
+% ============================================================================
+\section{Introduction et objectifs}
+
+\subsection{Contexte industriel}
+La continuité d'exploitation des équipements industriels repose sur la capacité à anticiper ou à identifier rapidement les états de fonctionnement anormaux à partir des mesures issues des capteurs de production (température ambiante, température du procédé, vitesse de rotation, couple mécanique et usure d'outil). Dans une ligne d'usinage, une défaillance non signalée entraîne des arrêts non planifiés, des rebuts de pièces et des coûts de remise en état importants. À l'inverse, le déclenchement excessif de fausses alertes mobilise inutilement les équipes de maintenance et réduit la confiance opérationnelle dans le système de surveillance.
+
+\subsection{Problématique}
+L'objectif technique de ce mini-projet est de construire un classifieur binaire capable de prédire la variable \texttt{Machine failure} au moment même de l'observation, uniquement à partir des grandeurs de fonctionnement mesurables. Ce problème présente trois difficultés structurantes :
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Déséquilibre marqué des classes :} les pannes représentent seulement $3{,}39\,\%$ des observations du jeu de données, ce qui rend le taux de bonne classification (\textit{accuracy}) trompeur et impose des métriques adaptées aux classes minoritaires.
+  \item \textbf{Risques de fuite de données :} le fichier source contient des identifiants séquentiels et des indicateurs binaires de modes de panne calculés au moment de la défaillance ; de plus, toute normalisation calculée avant le découpage contaminerait la validation.
+  \item \textbf{Reproductibilité entre deux postes de travail :} le binôme devant développer et évaluer plusieurs familles de modèles en parallèle, les comparaisons n'ont de valeur que si chaque candidat est entraîné sur les mêmes partitions et comparé selon un protocole strictement identique.
+\end{enumerate}
+
+\subsection{Objectifs et livrables}
+Afin de répondre à ces contraintes, nous avons structuré le projet autour d'un dépôt Git unique et modulaire visant les réalisations suivantes :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item un module de protocole partagé (\code{src/validation.py}) garantissant la lecture déterministe des données, le découpage stratifié $80/20$, la construction des cinq plis communs et le calcul des métriques ;
+  \item une analyse exploratoire restreinte aux données de développement (\code{exploration.ipynb}) ;
+  \item une couche d'entraînement et de suivi MLflow (\code{src/models.py}, \code{src/tracking.py}, \code{src/train.py}) comparant une référence a priori, la régression logistique et la forêt aléatoire ;
+  \item un flux automatisé de sélection et de finalisation unique sur le jeu de test (\code{src/compare.py}, \code{src/finalize.py}), complété par des tests unitaires de reprise (\code{tests/test_finalize.py}) ;
+  \item des scripts de démonstration et d'inférence hors session d'entraînement (\code{src/demo.py}, \code{src/predict.py}) et des rapports structurés sous \code{reports/}.
+\end{itemize}
+
+\subsection{Intérêt du suivi des expériences}
+Sans outil de suivi centralisé, l'expérimentation en apprentissage automatique repose souvent sur des tableaux manuels sujets aux oublis d'hyperparamètres, aux divergences de versions ou aux mélanges de jeux de validation. L'intégration de MLflow permet d'associer chaque exécution (\textit{run}) à son auteur, à la famille et à la variante du modèle, au hachage SHA-256 du fichier CSV et des plis, au commit Git, aux scores détaillés pli par pli et aux artefacts de code source. La sélection du modèle final devient ainsi une requête vérifiable sur le registre d'expériences plutôt qu'une décision informelle.
+
+% ============================================================================
+% D. DONNÉES ET PRÉPARATION
+% ============================================================================
+\section{Données et préparation}
+
+\subsection{Source, caractère synthétique et licence}
+Le jeu de données utilisé est l'\textit{AI4I 2020 Predictive Maintenance Dataset} publié sur le dépôt UCI Machine Learning Repository par Stephan Matzka (2020, DOI~\href{https://doi.org/10.24432/C5HS5C}{10.24432/C5HS5C})~\cite{matzka2020}. Il s'agit de données synthétiques générées pour simuler le comportement d'une machine industrielle de fraisage et ses différents modes de défaillance. Le fichier CSV versionné dans \code{data/} est distribué sous licence \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY~4.0)}~\cite{ccby4} et correspond bit à bit à l'archive UCI d'origine, comme l'atteste son empreinte SHA-256 :
+\begin{center}
+\idcode{dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e}
+\end{center}
+
+\subsection{Dimensions, contrôles de qualité et déséquilibre des classes}
+Le fichier \code{ai4i2020.csv} comporte exactement $10\,000$ observations et $14$ colonnes. Les contrôles exécutés sur les données et dans le notebook \code{exploration.ipynb} confirment l'absence totale de valeurs manquantes ($0$ valeur manquante sur l'ensemble des $14$ colonnes) ainsi que l'absence de doublons sur les identifiants \code{UDI} et \texttt{Product ID}.
+
+La variable cible \texttt{Machine failure} prend la valeur $0$ pour $9\,661$ observations ($96{,}61\,\%$) et la valeur $1$ pour $339$ observations ($3{,}39\,\%$). Comme l'illustre la figure~\ref{fig:repartition_classes}, ce déséquilibre d'environ $1$ panne pour $28{,}5$ observations normales est conservé à l'identique lors de la séparation stratifiée entre le jeu de développement ($8\,000$ observations, dont $271$ défaillances soit $3{,}3875\,\%$) et le jeu de test final ($2\,000$ observations, dont $68$ défaillances soit $3{,}40\,\%$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../asset/graphiques/repartition_classes.pdf}
+  \caption{Répartition de la cible \texttt{Machine failure} sur l'ensemble du jeu de données ($N = 10\,000$) et après découpage stratifié $80/20$ (\code{random_state=42}).}
+  \label{fig:repartition_classes}
+\end{figure}
+
+\subsection{Variables retenues et exclusion des variables à risque}
+Afin de respecter la contrainte de prédiction au moment de l'observation, la liste \code{FEATURES} définie dans \code{src/validation.py} sélectionne exactement six variables explicatives :
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \code{Type} : catégorie de qualité du produit (\code{L} : basse, $6\,000$ cas ; \code{M} : moyenne, $2\,997$ cas ; \code{H} : haute, $1\,003$ cas sur le CSV complet) ;
+  \item \texttt{Air temperature [K]} : température ambiante de l'air en kelvins ;
+  \item \texttt{Process temperature [K]} : température du procédé en kelvins ;
+  \item \texttt{Rotational speed [rpm]} : vitesse de rotation de la broche en tours par minute ;
+  \item \texttt{Torque [Nm]} : couple mécanique en newtons-mètres ;
+  \item \texttt{Tool wear [min]} : durée cumulée d'usure de l'outil en minutes.
+\end{enumerate}
+
+Sept colonnes sont délibérément exclues des entrées :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Les identifiants (\code{UDI}, \texttt{Product ID}) :} ils indexent la séquence de simulation et le numéro de série du produit et n'apportent aucun signal physique généralisable.
+  \item \textbf{Les cinq indicateurs de mode de panne (\code{TWF}, \code{HDF}, \code{PWF}, \code{OSF}, \code{RNF}) :} ils totalisent respectivement $46$, $115$, $95$, $98$ et $19$ activations sur le jeu complet. Ils décrivent la cause a posteriori d'une défaillance (\textit{Tool Wear Failure}, \textit{Heat Dissipation Failure}, \textit{Power Failure}, \textit{Overstrain Failure}, \textit{Random Failures}) et ne sont donc pas disponibles avant le diagnostic de panne. Leur inclusion provoquerait une fuite directe de la cible : à noter d'ailleurs dans AI4I~2020 que $9$ observations ont \code{Machine failure = 1} sans aucun des cinq indicateurs activé, tandis que $18$ occurrences de \code{RNF = 1} restent étiquetées \code{Machine failure = 0}.
+\end{itemize}
+
+\subsection{Analyse exploratoire sur le jeu de développement}
+Conformément aux bonnes pratiques MLOps, l'analyse exploratoire dans \code{exploration.ipynb} porte exclusivement sur les $8\,000$ observations de développement (\code{X_dev}, \code{y_dev}), sans jamais inspecter les $2\,000$ observations de test.
+
+Concernant la variable catégorielle \code{Type}, le tableau croisé issu du notebook montre que les produits de type \code{L} représentent $59{,}94\,\%$ des cas normaux ($4\,633$ sur $7\,729$) mais $72{,}69\,\%$ des défaillances ($197$ sur $271$). À l'inverse, le type \code{M} regroupe $30{,}06\,\%$ des cas normaux ($2\,323$) contre $21{,}40\,\%$ des pannes ($58$), et le type \code{H} $10{,}00\,\%$ des cas normaux ($773$) contre $5{,}90\,\%$ des pannes ($16$). La proportion de défaillances est donc nettement plus élevée sur les gammes \code{L} ($4{,}08\,\%$) que sur les gammes \code{M} ($2{,}44\,\%$) et \code{H} ($2{,}03\,\%$).
+
+Le tableau~\ref{tab:stats_dev} synthétise les statistiques des cinq mesures numériques selon la classe sur le jeu de développement, et la figure~\ref{fig:notebook_distrib} présente leurs histogrammes normalisés en densité. On observe notamment que les défaillances s'accompagnent en moyenne d'un couple nettement supérieur ($50{,}17$\,Nm contre $39{,}65$\,Nm), d'une usure d'outil plus avancée ($141{,}39$\,min contre $106{,}50$\,min, avec un pic marqué au-delà de $190$\,min) et d'une vitesse de rotation médiane plus faible ($1\,366$\,rpm contre $1\,507$\,rpm), bien qu'un second mode apparaisse également aux très hautes vitesses (jusqu'à $2\,886$\,rpm) et aux faibles couples (jusqu'à $3{,}8$\,Nm). Ces relations non monotones et en interaction laissent présager qu'un modèle non linéaire à base d'arbres captera mieux la frontière de décision qu'un modèle purement linéaire.
+
+\begin{table}[htbp]
+\centering
+\caption{Statistiques descriptives des cinq variables numériques sur le jeu de développement ($n = 8\,000$), selon la classe \texttt{Machine failure} (d'après \code{exploration.ipynb}).}
+\label{tab:stats_dev}
+\small
+\begin{tabular}{@{}l l r r r r@{}}
+\toprule
+Variable & Classe & Moyenne & Médiane & Minimum & Maximum \\
+\midrule
+\multirow{2}{*}{\texttt{Air temperature [K]}} & 0 ($n=7\,729$) & 299,97 & 300,0 & 295,3 & 304,5 \\
+ & 1 ($n=271$) & 300,92 & 301,6 & 295,7 & 304,4 \\
+\addlinespace[2pt]
+\multirow{2}{*}{\texttt{Process temperature [K]}} & 0 ($n=7\,729$) & 309,99 & 310,0 & 305,7 & 313,8 \\
+ & 1 ($n=271$) & 310,33 & 310,5 & 306,2 & 313,7 \\
+\addlinespace[2pt]
+\multirow{2}{*}{\texttt{Rotational speed [rpm]}} & 0 ($n=7\,729$) & 1\,540,71 & 1\,507,0 & 1\,168 & 2\,695 \\
+ & 1 ($n=271$) & 1\,500,73 & 1\,366,0 & 1\,181 & 2\,886 \\
+\addlinespace[2pt]
+\multirow{2}{*}{\texttt{Torque [Nm]}} & 0 ($n=7\,729$) & 39,65 & 39,8 & 12,6 & 68,9 \\
+ & 1 ($n=271$) & 50,17 & 53,2 & 3,8 & 76,6 \\
+\addlinespace[2pt]
+\multirow{2}{*}{\texttt{Tool wear [min]}} & 0 ($n=7\,729$) & 106,50 & 106,0 & 0 & 244 \\
+ & 1 ($n=271$) & 141,39 & 166,0 & 0 & 253 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.57\textwidth]{../asset/graphiques/notebook_distributions_variables.png}
+  \caption{Distributions en densité des cinq variables numériques sur le jeu de développement ($n = 8\,000$), produites dans \code{exploration.ipynb} (classe 0 en bleu, classe 1 en orange).}
+  \label{fig:notebook_distrib}
+\end{figure}
+
+\subsection{Prétraitement et prévention des fuites de données}
+Les échelles des variables diffèrent de plusieurs ordres de grandeur (quelques kelvins de plage pour les températures contre plus de $1\,700$\,rpm d'amplitude pour la vitesse de rotation). Dans \code{src/models.py}, le prétraitement est assuré par un \code{ColumnTransformer} intégré dans un \code{Pipeline} scikit-learn :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item la colonne catégorielle \code{Type} est encodée par \code{OneHotEncoder(handle_unknown="ignore", sparse_output=False)} ;
+  \item les cinq colonnes numériques sont standardisées par \code{StandardScaler()} pour la régression logistique (sensible aux échelles et à la pénalisation L2) et conservées dans leurs unités d'origine (\code{"passthrough"}) pour les forêts aléatoires ;
+  \item l'option \code{remainder="drop"} garantit qu'aucune colonne additionnelle ne puisse être transmise au classifieur.
+\end{itemize}
+Comme l'évaluation croisée appelle \code{cross_validate} directement sur le \code{Pipeline} complet, le \code{ColumnTransformer} est cloné et ajusté uniquement sur les $6\,400$ observations d'entraînement de chaque pli, éliminant toute fuite statistique vers les $1\,600$ observations de validation. Cette propriété a été vérifiée explicitement sur le premier pli lors de la construction du pipeline de régression logistique (tâche~4).
+
+% ============================================================================
+% E. ARCHITECTURE ET ENVIRONNEMENT
+% ============================================================================
+\section{Architecture et environnement}
+
+\subsection{Outils utilisés et flux de traitement}
+Le système repose sur une architecture modulaire en Python articulée autour de scikit-learn pour le calcul scientifique et de MLflow pour l'orchestration du suivi expérimental :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Python~3.12 et scikit-learn :} implémentation des découpages stratifiés, des pipelines de prétraitement/classification et des fonctions de score ;
+  \item \textbf{pandas et numpy :} lecture encodée (\code{utf-8-sig}) du CSV source, validation de schéma à l'inférence et agrégation des métriques ;
+  \item \textbf{Jupyter Notebook et matplotlib :} exploration des $8\,000$ observations de développement et tracé des distributions ;
+  \item \textbf{MLflow (serveur local HTTP + SQLite + magasin d'artefacts) :} enregistrement centralisé des runs dans l'expérience \code{ai4i-failure-detection}, stockage des métadonnées dans \code{mlflow.db} et transfert des artefacts (sources, scores par pli, exemples de démonstration et pipeline sérialisé via \code{cloudpickle}) sous \code{./mlartifacts} ;
+  \item \textbf{Git et GitHub :} gestion de versions du code, des fiches de tâches, des données et des rapports finaux.
+\end{itemize}
+
+La figure~\ref{fig:architecture} schématise l'architecture complète réellement mise en œuvre, depuis l'ingestion du CSV jusqu'au rechargement du modèle dans une session indépendante.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../asset/schemas/architecture_pipeline_mlflow.pdf}
+  \caption{Architecture logicielle et flux des données, des métriques et des artefacts entre les scripts Python et le serveur MLflow.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Versions logicielles et traçabilité du code}
+Les dépendances du projet sont épinglées dans le fichier \code{requirements.txt} afin d'assurer la compatibilité lors du rechargement des modèles sérialisés : \code{mlflow==3.18.0}, \code{scikit-learn==1.8.0}, \code{pandas==2.3.3}, \code{numpy==2.5.5}, \code{matplotlib==3.11.2} et \code{notebook==7.6.5}. L'environnement d'exécution de référence utilisé pour produire les expériences et les rapports est \textbf{Ubuntu~24.04} avec \textbf{Python~3.12} dans un environnement virtuel isolé (\code{.venv}). Lors de la finalisation, \code{src/finalize.py} épingle en outre les versions exactes de \code{mlflow}, \code{scikit-learn}, \code{pandas}, \code{numpy} et \code{cloudpickle} dans les métadonnées \code{pip_requirements} du modèle journalisé.
+
+Sur le plan du contrôle de version, le commit \code{cc7239f} (\textit{«~feat: Enhance MLflow tracking and model evaluation~»}) regroupe l'ensemble des scripts finaux, des tests unitaires et des rapports enregistrés sous \code{reports/}, tandis que le dernier commit du dépôt, \code{cb0716a} (\textit{«~add asset~»}), a ajouté les logos institutionnels. Chaque run MLflow consigne également l'identifiant du commit via \code{git rev-parse HEAD} ainsi qu'une empreinte \code{source_sha256} couvrant tous les fichiers \code{src/*.py} et \code{requirements.txt}.
+
+\subsection{Organisation du dépôt}
+Le tableau~\ref{tab:repo_structure} présente l'arborescence utile du dépôt et distingue les éléments versionnés sous Git des fichiers d'exécution locaux ignorés par \code{.gitignore}.
+
+\begin{table}[H]
+\centering
+\caption{Organisation des répertoires et fichiers principaux du dépôt.}
+\label{tab:repo_structure}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y c@{}}
+\toprule
+Chemin & Rôle dans le projet & Versionné Git \\
+\midrule
+\code{data/} & CSV UCI AI4I~2020, empreinte SHA-256 et licence CC BY~4.0 & Oui \\
+\code{src/validation.py} & Chargement, split 80/20, 5 plis stratifiés, métriques & Oui \\
+\code{src/models.py} & Construction des pipelines (\code{baseline}, \code{logreg}, \code{rf}) & Oui \\
+\code{src/tracking.py} & Configuration MLflow, empreintes et contrôle des artefacts & Oui \\
+\code{src/train.py} & Entraînement et journalisation des runs de validation & Oui \\
+\code{src/compare.py} & Comparaison déterministe et génération de \code{selection.json} & Oui \\
+\code{src/finalize.py} & Réentraînement sur 8\,000 obs., test final unique et sauvegarde & Oui \\
+\code{src/demo.py}, \code{src/predict.py} & Démonstration, rechargement par URI et prédiction sur CSV & Oui \\
+\code{tests/test_finalize.py} & Tests unitaires des reprises et verrous de finalisation & Oui \\
+\code{exploration.ipynb} & Exploration statistique et graphique du jeu de développement & Oui \\
+\code{reports/} & Résultats figés (\code{validation.csv}, \code{selection.json}, \code{final_evaluation.json}) & Oui \\
+\code{docs/} & Plan de travail (\code{plan.md}) et comptes rendus des 10 tâches & Oui \\
+\code{asset/} & Logos, graphiques vectoriels et schéma d'architecture & Oui \\
+\code{livrable/} & Sources LaTeX, PDF du rapport final et guide de compilation & Oui \\
+\code{mlflow.db}, \code{mlartifacts/}, \code{.venv/} & Base SQLite MLflow, modèles sérialisés et environnement Python & Non (ignorés) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% F. PROTOCOLE EXPÉRIMENTAL
+% ============================================================================
+\section{Protocole expérimental}
+
+\subsection{Découpage développement/test et validation croisée commune}
+Le module \code{src/validation.py} fixe un protocole unique partagé par l'ensemble des scripts :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Découpage initial (\code{split_dataset}) :} séparation stratifiée sur \texttt{Machine failure} avec \code{test_size=0.2} et \code{random_state=42}, produisant $8\,000$ observations de développement ($7\,729$ normales, $271$ défaillances) et $2\,000$ observations de test final ($1\,932$ normales, $68$ défaillances).
+  \item \textbf{Validation croisée (\code{validation_folds}) :} \code{StratifiedKFold(n_splits=5, shuffle=True, random_state=42)} sur le jeu de développement. Chaque pli entraîne le pipeline sur $6\,400$ observations et l'évalue sur $1\,600$ observations ($54$ défaillances dans chacun des plis 1 à 4, et $55$ défaillances dans le pli 5). Chaque observation de développement est ainsi prédite exactement une fois en validation.
+  \item \textbf{Empreinte des plis (\code{folds_sha256}) :} les listes ordonnées d'indices CSV d'entraînement et de validation sont sérialisées en JSON puis hachées en SHA-256 :
+  \begin{center}
+  \idcode{4531b4eeb7fdbe1ffb74de275f0a9830a580033549109a50ea21309a6d4c2c29}
+  \end{center}
+  Ce mécanisme garantit que deux postes distincts évaluent les modèles sur des partitions rigoureusement identiques.
+\end{itemize}
+
+\subsection{Familles de modèles et configurations évaluées}
+Trois familles complémentaires sont évaluées sur ces cinq plis :
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Modèle de référence (\code{baseline-prior}) :} \code{DummyClassifier(strategy="prior")}. Il prédit systématiquement la probabilité a priori de la classe positive observée dans le pli d'entraînement ($\approx 0{,}033875$) sans utiliser les variables d'entrée, ce qui fixe le plancher de performance sur un jeu déséquilibré.
+  \item \textbf{Régression logistique (\code{logreg}) :} modèle linéaire régularisé (\code{C=1.0}, \code{max_iter=2000}, \code{random_state=42}) précédé de l'encodage de \code{Type} et de la standardisation par \code{StandardScaler}. Il fournit une référence linéaire interprétable.
+  \item \textbf{Forêt aléatoire (\code{rf}) :} ensemble de $200$ arbres de décision (\code{n_estimators=200}, \code{min_samples_leaf=1}, \code{random_state=42}, \code{n_jobs=1}) précédé de l'encodage de \code{Type} sans mise à l'échelle des variables numériques. Ce modèle non linéaire capture naturellement les interactions entre vitesse, couple, température et usure.
+\end{enumerate}
+
+Pour la régression logistique et la forêt aléatoire, deux variantes sont testées : \code{standard} (\code{class_weight=None}) et \code{balanced} (\code{class_weight="balanced"}, qui pondère inversement la fonction de coût selon la fréquence des classes dans le pli d'entraînement). Cela conduit à cinq configurations candidates : \code{baseline-prior}, \code{logreg-standard-ss}, \code{logreg-balanced-ss}, \code{rf-standard-mt} et \code{rf-balanced-mt}.
+
+\subsection{Métriques, critère de sélection et seuil de décision}
+Le protocole évalue les candidats à l'aide de la fonction \code{score_classifier} (\code{src/validation.py}), à partir de la colonne de probabilité correspondant à la classe positive~$1$ :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Average Precision (AP) :} calculée avant tout seuillage par \code{average_precision_score}, elle résume la courbe précision-rappel sur l'ensemble des seuils possibles :
+  \[
+    \mathrm{AP} = \sum_{n} (R_n - R_{n-1}) P_n
+  \]
+  où $P_n$ et $R_n$ désignent la précision et le rappel au $n$-ième seuil. Contrairement à l'aire sous la courbe ROC (souvent flatteuse quand la classe négative domine à $96{,}6\,\%$), l'Average Precision se concentre sur la capacité du modèle à classer les vraies défaillances en tête de score sans générer de faux positifs. Nous rapportons sa moyenne sur les cinq plis (\code{cv_average_precision_mean}) et son écart-type populationnel (\code{ddof=0}, \code{cv_average_precision_std}).
+  \item \textbf{Précision et rappel au seuil de $0{,}5$ :} une alerte est déclenchée dès que $p(\text{Machine failure}=1) \ge 0{,}5$. La précision mesure la fiabilité des alertes émises, tandis que le rappel mesure la couverture des pannes réelles :
+  \[
+    \text{Précision} = \frac{\text{VP}}{\text{VP} + \text{FP}}, \qquad
+    \text{Rappel} = \frac{\text{VP}}{\text{VP} + \text{FN}}
+  \]
+  avec \code{zero_division=0} lorsque le modèle n'émet aucune alerte. Les comptes de faux positifs ($\text{FP}$, fausses alertes) et de faux négatifs ($\text{FN}$, pannes manquées) sont enregistrés pour chaque pli puis sommés sur l'ensemble des $8\,000$ prédictions de validation.
+\end{itemize}
+
+\textbf{Critère de sélection :} dans \code{src/compare.py}, les candidats terminés ayant les mêmes empreintes (\code{dataset_sha256}, \code{cv_folds_sha256}), les mêmes variables d'entrée et le même seuil ($0{,}5$) sont classés par \code{cv_average_precision_mean} décroissant, puis par \code{cv_average_precision_std} croissant (puis par nom, sélection antérieure et identifiant de run pour un départage strictement déterministe).
+
+\subsection{Portée et limites du protocole}
+Trois limites méthodologiques doivent être soulignées pour interpréter fidèlement la portée de nos résultats :
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Données synthétiques :} AI4I~2020 modélise des lois physiques simplifiées et ne reflète pas la dérive temporelle ni le bruit de capteurs réels en atelier.
+  \item \textbf{Espace de recherche restreint :} nous comparons quatre configurations paramétrées autour de choix raisonnables (\code{C=1.0}, \code{n_estimators=200}) plutôt qu'une recherche exhaustive sur grille, privilégiant la clarté du suivi MLOps.
+  \item \textbf{Seuil fixe à $0{,}5$ :} le seuil décisionnel n'a pas été calibré par validation croisée selon un coût métier explicite entre fausse alerte et panne manquée, ce qui explique le compromis observé en section~\ref{sec:resultats}.
+\end{enumerate}
+
+% ============================================================================
+% G. RÉALISATION ET SUIVI MLFLOW
+% ============================================================================
+\section{Réalisation et suivi MLflow}
+
+\subsection{Configuration du suivi et vérifications préalables}
+La gestion du serveur MLflow est décrite dans \code{README.md} et \code{docs/tasks/task_3_mohamed.md}. Le serveur local est lancé depuis la racine du dépôt avec stockage SQLite (\code{sqlite:///mlflow.db}) et serveur d'artefacts relayé sur le port $5001$ (\code{--artifacts-destination ./mlartifacts --serve-artifacts}). Le module \code{src/tracking.py} lit la variable d'environnement \code{MLFLOW_TRACKING_URI} (avec repli sur \code{sqlite:///mlflow.db} lorsque seul le suivi SQLite est requis) et active l'expérience \code{ai4i-failure-detection}. Un garde-fou (\code{require_artifact_access}) empêche toute exécution qui tenterait d'écrire ou de lire des artefacts \code{mlflow-artifacts:} sans passer par l'URL HTTP du serveur.
+
+Avant de lancer les entraînements, les deux membres du binôme ont validé le dépôt et le téléchargement d'un artefact JSON (\code{check.json}) à l'aide de \code{src/tracking.py} : les runs de contrôle \code{tracking-check-ss} (\idcode{75948e561b8e48c88f8dcc2438d89138}) et \code{tracking-check-mt} (\idcode{1b2e83bd749b416b950bb3c152258217}) se sont terminés avec succès.
+
+\subsection{Journalisation des runs, paramètres, métriques et artefacts}
+La commande \code{src/train.py} nomme chaque run selon la convention \code{famille-variante-initiales} (et \code{baseline-prior} pour la référence). Chaque run consigne de façon structurée :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Tags :} \code{stage=validation}, \code{family}, \code{variant} et \code{author} (\code{ss}, \code{mt} ou \code{binome}) ;
+  \item \textbf{Paramètres du protocole :} \code{target}, \code{features}, \code{positive_label}, \code{decision_threshold}, \code{random_state}, \code{test_size}, \code{split_stratified}, \code{cv_splitter}, \code{cv_folds}, \code{cv_shuffle}, \code{cv_folds_sha256}, \code{dataset_path}, \code{dataset_sha256}, \code{git_commit} et \code{source_sha256} ;
+  \item \textbf{Paramètres du modèle :} nom de classe (\code{classifier}), configuration JSON (\code{model_config}) et hyperparamètres préfixés par \code{model__} (par exemple \code{model__n_estimators=200}, \code{model__class_weight=None}) ;
+  \item \textbf{Métriques :} scores détaillés pour chacun des cinq plis aux étapes \code{step=1..5} (\code{cv_average_precision}, \code{cv_precision}, \code{cv_recall}, \code{cv_false_positives}, \code{cv_false_negatives}), moyennes et totaux agrégés, ainsi que \code{failure_prevalence} ;
+  \item \textbf{Artefacts (hors référence) :} \code{source.json} (instantané complet de \code{src/*.py} et \code{requirements.txt}) et \code{fold_scores.json}.
+\end{itemize}
+
+La figure~\ref{fig:mlflow-runs} montre les cinq candidats terminés dans l'interface MLflow. Les lignes supplémentaires de la base correspondent à d'autres exécutions de la référence et ne doivent pas être comptées comme des configurations distinctes.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../asset/captures_mlflow/liste_runs.png}
+  \caption{Liste des cinq candidats dans l'expérience \code{ai4i-failure-detection} sous MLflow~3.18.0. Capture de l'interface fournie pour ce rapport ; la vue ne montre pas leurs scores.}
+  \label{fig:mlflow-runs}
+\end{figure}
+
+La figure~\ref{fig:mlflow-params} illustre les paramètres de protocole visibles pour \code{rf-standard-mt}. Elle confirme notamment les six variables, la graine~42, la séparation stratifiée et les cinq plis ; les empreintes et hyperparamètres situés plus bas dans la page ne sont pas visibles sur cette capture.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{../asset/captures_mlflow/parametres_rf_standard.png}
+  \caption{Paramètres visibles du run \code{rf-standard-mt} dans l'onglet Overview de MLflow. Capture fournie pour ce rapport, limitée à la partie visible de la liste.}
+  \label{fig:mlflow-params}
+\end{figure}
+
+Lors de la phase de mise au point, un premier essai de la référence avait échoué en raison d'une collision sur le paramètre \code{random_state} entre le protocole et l'estimateur ; l'ajout du préfixe \code{model__} a définitivement résolu le problème et la référence a été enregistrée dans le run \idcode{ad0d90d0840f435b95176c96349de8e6}.
+
+\subsection{Finalisation, sauvegarde du pipeline et reprises}
+Une fois le meilleur candidat sélectionné dans \code{reports/selection.json}, \code{src/finalize.py} vérifie l'intégrité des empreintes (\code{dataset_sha256}, \code{cv_folds_sha256}) ainsi que la correspondance exacte entre \code{src/models.py}, \code{src/validation.py}, \code{requirements.txt} et l'artefact \code{source.json} du run sélectionné. Il ouvre alors le run \code{final-rf-standard-mt} (\code{stage=final}, \idcode{64e55cb39e714e85a0938122fbfe8564}), réentraîne le pipeline sur les $8\,000$ observations de développement, extrait $5$ exemples de démonstration ($3$ de classe $0$, $2$ de classe $1$) enregistrés dans \code{demo_input.json} et \code{demo_expected.json}, puis sauvegarde le pipeline complet via \code{mlflow.sklearn.log_model} :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item URI du modèle sauvegardé : \code{models:/m-202515fafd444cf8a98634f0c50441ec} ;
+  \item format de sérialisation explicite : \code{cloudpickle} (adopté après l'échec d'un premier essai avec la sérialisation automatique des arbres de décision) ;
+  \item signature inférée (\code{infer_signature}) et fonction de prédiction \code{pyfunc_predict_fn="predict_proba"} ;
+  \item évaluation unique sur les $2\,000$ observations de test et écriture locale du point de reprise \code{reports/final_evaluation.json} avant la journalisation réseau des scores et de l'artefact \code{evaluation.json}.
+\end{itemize}
+
+Un verrou fichier (\code{fcntl.flock} sous Unix, \code{msvcrt.locking} sous Windows, sur \code{.finalize.lock}) interdit deux finalisations concurrentes. Six tests unitaires (\code{tests/test_finalize.py}) couvrent notamment le verrou, la réutilisation des scores existants même si le run historique est absent du serveur actuel, la reprise après échec réseau sans réévaluer le jeu de test et le rejet d'une seconde évaluation sur une sélection différente.
+
+\begin{notebox}[État des preuves visuelles]
+La base \code{mlflow.db} présente sur ce poste Windows contient huit runs, dont les cinq candidats de validation. Le répertoire \code{mlartifacts/} existe également. Deux captures MLflow, fournies dans \code{asset2/}, sont reproduites aux figures~\ref{fig:mlflow-runs} et~\ref{fig:mlflow-params}. Les graphiques vectoriels des figures~\ref{fig:ap_comparison} et~\ref{fig:confusion_matrix} rendent lisibles les valeurs exactes des fichiers de résultats. Les captures disponibles ne montrent ni les métriques du run final ni la fiche du modèle sauvegardé ; leur portée est précisée en annexe~\ref{annexe:captures}.
+\end{notebox}
+
+% ============================================================================
+% H. RÉSULTATS ET DISCUSSION
+% ============================================================================
+\section{Résultats et discussion}
+\label{sec:resultats}
+
+\subsection{Comparaison des configurations en validation croisée}
+Le tableau~\ref{tab:validation_results} rassemble les métriques issues de \code{reports/validation.csv} pour les cinq runs comparés par \code{src/compare.py} sur les cinq plis stratifiés communs ($8\,000$ prédictions hors pli au total). La figure~\ref{fig:ap_comparison} visualise l'Average Precision moyenne et son écart-type.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaison des cinq configurations enregistrées dans MLflow sur les cinq plis de validation croisée stratifiée (source : \code{reports/validation.csv}).}
+\label{tab:validation_results}
+\small
+\begin{tabular}{@{}l c c c c r r@{}}
+\toprule
+Run MLflow & Famille & AP moy. & Écart-type & Précision moy. & Rappel moy. & FP / FN \\
+\midrule
+\textbf{\code{rf-standard-mt}} & \code{rf} & \textbf{0,7778} & \textbf{0,0245} & 0,8806 & 0,4982 & 19 / 136 \\
+\code{rf-balanced-mt} & \code{rf} & 0,7473 & 0,0303 & 0,9071 & 0,3875 & 11 / 166 \\
+\code{logreg-standard-ss} & \code{logreg} & 0,4686 & 0,0319 & 0,7607 & 0,1993 & 20 / 217 \\
+\code{logreg-balanced-ss} & \code{logreg} & 0,4409 & 0,0299 & 0,1374 & 0,8044 & 1\,367 / 53 \\
+\code{baseline-prior} & \code{baseline} & 0,0339 & 0,0003 & 0,0000 & 0,0000 & 0 / 271 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{../asset/graphiques/comparaison_average_precision.pdf}
+  \caption{Comparaison de l'Average Precision moyenne en validation croisée ($\pm$ écart-type sur 5 plis). La forêt aléatoire standard domine nettement l'ensemble des configurations.}
+  \label{fig:ap_comparison}
+\end{figure}
+
+L'écart de performance entre les deux familles est net :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item La référence a priori obtient une Average Precision de $0{,}033875$, égale à la prévalence des pannes sur le développement ($271 / 8\,000 = 0{,}033875$), avec un rappel nul au seuil $0{,}5$.
+  \item La régression logistique standard multiplie l'Average Precision par près de $14$ ($0{,}468609 \pm 0{,}031854$), mais ne détecte que $19{,}93\,\%$ des défaillances au seuil de $0{,}5$ ($217$ pannes manquées sur $271$).
+  \item Les deux forêts aléatoires dépassent largement les modèles linéaires ($+0{,}309$ point d'AP entre \code{rf-standard-mt} et \code{logreg-standard-ss}), confirmant que les interactions non linéaires entre couple, vitesse de rotation, températures et usure de l'outil sont déterminantes pour séparer les pannes du fonctionnement normal.
+\end{itemize}
+
+\subsection{Justification du modèle retenu}
+Conformément au critère fixé en amont dans le protocole, le script \code{src/compare.py} retient automatiquement le run \code{rf-standard-mt} (\idcode{e4c73e29caef4cef911629623a5d5bf4}) avec une Average Precision moyenne de \textbf{0,777846} et le plus faible écart-type parmi les modèles entraînés (\textbf{0,024453}).
+
+Il est notable que l'option \code{class_weight="balanced"} dégrade légèrement l'Average Precision des deux familles ($-0{,}0306$ pour la forêt aléatoire et $-0{,}0277$ pour la régression logistique). Pour la forêt aléatoire, la pondération modifie la calibration des probabilités produites par les feuilles des arbres : au seuil fixe de $0{,}5$, \code{rf-balanced-mt} devient encore plus conservatrice ($11$ fausses alertes au lieu de $19$, précision de $0{,}9071$), mais manque davantage de défaillances ($166$ faux négatifs contre $136$, rappel de $0{,}3875$). La configuration \code{rf-standard-mt} offre donc à la fois le meilleur classement probabiliste global (AP) et un meilleur rappel au seuil nominal.
+
+\subsection{Résultats de l'évaluation finale et matrice de confusion}
+Réentraîné sur les $8\,000$ observations de développement, le pipeline \code{rf-standard-mt} a été évalué une unique fois sur les $2\,000$ observations réservées (\code{reports/final_evaluation.json}, run \idcode{64e55cb39e714e85a0938122fbfe8564}). Les résultats obtenus sont les suivants :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Average Precision sur le test :} $0{,}782222$ (valeur exacte : $0{,}782221810$), proche de la moyenne observée en validation croisée ($0{,}777846 \pm 0{,}024453$). Cette proximité est rassurante, mais ne suffit pas à prouver à elle seule l'absence de surapprentissage ou de fuite de données.
+  \item \textbf{Précision au seuil de $0{,}5$ :} $0{,}900000$ ($36$ vraies pannes sur $40$ alertes déclenchées).
+  \item \textbf{Rappel au seuil de $0{,}5$ :} $0{,}529412$ ($36$ pannes détectées sur les $68$ pannes du jeu de test).
+  \item \textbf{Erreurs observées :} $4$ fausses alertes (faux positifs) et $32$ pannes manquées (faux négatifs), pour $1\,928$ vrais négatifs.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.60\textwidth]{../asset/graphiques/matrice_confusion_finale.pdf}
+  \caption{Matrice de confusion du modèle final \code{rf-standard-mt} sur le jeu de test réservé ($n = 2\,000$, seuil de décision $0{,}5$).}
+  \label{fig:confusion_matrix}
+\end{figure}
+
+\subsection{Compromis entre pannes détectées, pannes manquées et fausses alertes}
+La figure~\ref{fig:confusion_matrix} met en lumière un comportement très contrasté selon les choix de pondération et de seuillage. Au seuil de $0{,}5$, le modèle retenu fait preuve d'une grande sélectivité : $9$ alertes sur $10$ sont avérées (seulement $4$ faux positifs sur $1\,932$ observations saines, soit un taux de fausse alarme de $0{,}21\,\%$). En contrepartie, près de la moitié des pannes ($32$ sur $68$, soit $47{,}06\,\%$) n'atteignent pas une probabilité de $0{,}5$ et ne sont pas signalées.
+
+La comparaison avec \code{logreg-balanced-ss} illustre l'extrême opposé : en validation, la régression logistique équilibrée atteint un rappel de $0{,}8044$ ($53$ pannes manquées seulement sur $271$), mais au prix de $1\,367$ fausses alertes et d'une précision effondrée à $0{,}1374$ (plus de $6$ fausses alertes pour $1$ vraie panne détectée), ce qui saturerait rapidement une équipe de maintenance.
+
+Dans une perspective industrielle, l'Average Precision élevée de la forêt aléatoire ($0{,}7822$) indique que les probabilités prédites ordonnent efficacement les observations à risque sur ce jeu de test. Une étude ultérieure pourrait ajuster le seuil décisionnel sur les seules prédictions hors pli du développement, selon les coûts respectifs d'une panne manquée et d'une fausse alerte. Aucun gain lié à un autre seuil n'a été mesuré dans ce projet.
+
+% ============================================================================
+% I. RECHARGEMENT ET REPRODUCTIBILITÉ
+% ============================================================================
+\section{Rechargement et reproductibilité}
+
+\subsection{Procédure de rechargement et vérification hors session}
+Le script \code{src/predict.py} vérifie que le pipeline sérialisé peut être exploité de manière autonome dans un nouveau processus Python, indépendamment du code d'entraînement. Après appel à \code{configure_tracking()}, il charge le modèle directement via \code{mlflow.sklearn.load_model(report["model_uri"])} en utilisant l'URI consignée dans \code{reports/final_evaluation.json} (\code{models:/m-202515fafd444cf8a98634f0c50441ec}).
+
+En l'absence d'argument \code{--input}, le script télécharge depuis le run final les artefacts \code{demo_input.json} (cinq observations issues du développement : trois de classe~$0$ et deux de classe~$1$) et \code{demo_expected.json}. Il contrôle alors les prédictions calculées par le modèle rechargé :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item égalité stricte des classes binaires prédites au seuil de $0{,}5$ (\code{np.testing.assert_array_equal}) ;
+  \item concordance numérique des probabilités de classe~$1$ avec une tolérance absolue maximale de $10^{-12}$ (\code{np.testing.assert_allclose(..., rtol=0, atol=1e-12)}).
+\end{itemize}
+Ce contrôle est également intégré à la commande de démonstration \code{src/demo.py}, qui affiche le tableau comparatif et les métriques finales avant de lancer \code{src.predict} dans un sous-processus Python distinct. Lorsqu'un fichier externe est fourni via \code{--input}, le script valide la présence des six colonnes de \code{FEATURES}, vérifie l'absence de valeurs manquantes ou non finies, puis exporte les colonnes \code{failure_probability} et \code{prediction}.
+
+\subsection{Conditions nécessaires pour retrouver les artefacts}
+Pour que le rechargement aboutisse sur un poste client quelconque, quatre conditions doivent être réunies :
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item le serveur MLflow doit être démarré avec l'option \code{--serve-artifacts} pointant vers le répertoire \code{./mlartifacts} contenant le modèle et les JSON du run final ;
+  \item la variable \code{MLFLOW_TRACKING_URI} doit désigner l'URL HTTP du serveur (par exemple \url{http://127.0.0.1:5001} en local ou \code{http://IP_HOTE:5001} sur le réseau local) ;
+  \item le client doit disposer du fichier \code{reports/final_evaluation.json} (ou de l'identifiant du run et de l'URI du modèle) ;
+  \item l'environnement Python doit installer les versions épinglées dans \code{requirements.txt} afin d'assurer la compatibilité lors du dépickle (\code{cloudpickle}, \code{scikit-learn==1.8.0}).
+\end{enumerate}
+
+\subsection{État réel de la vérification sur un second ordinateur}
+Conformément aux journaux des tâches (\code{docs/plan.md}, \code{docs/tasks/task_3_mohamed.md}, \code{task_9_mohamed.md} et \code{task_10_binome.md}), les vérifications suivantes ont été effectuées avec succès sur le poste de travail Ubuntu :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item reproduction exacte des empreintes \code{dataset_sha256} et \code{cv_folds_sha256} entre deux copies de travail distinctes ;
+  \item suivi de deux clients distincts (\code{tracking-check-ss} et \code{tracking-check-mt}) sur le serveur local ;
+  \item exécution complète de la démonstration (\code{src.demo}) et rechargement du pipeline par \code{src.predict} depuis un autre répertoire et dans une nouvelle session Python.
+\end{itemize}
+En revanche, \textbf{trois contrôles restent à finaliser} sur le plan matériel et collaboratif :
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item la vérification de l'accès réseau au serveur MLflow depuis un second ordinateur physique via \code{--host 0.0.0.0} et \code{--allowed-hosts} ;
+  \item la comparaison des empreintes et le rechargement du modèle depuis ce second ordinateur physique ;
+  \item la répétition complète de la démonstration à deux personnes et l'archivage des captures d'exécution CLI et des vues web MLflow dans le dépôt.
+\end{enumerate}
+
+% ============================================================================
+% J. ORGANISATION ET BILAN
+% ============================================================================
+\section{Organisation et bilan}
+
+\subsection{Répartition des contributions du binôme}
+Le projet a été découpé en dix tâches planifiées dans \code{docs/plan.md} et documentées dans \code{docs/tasks/}, pour une charge estimée à $14\,\text{h}\,30$ par personne ($8\,\text{h}$ individuelles et $6\,\text{h}\,30$ en binôme) :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Travaux en binôme (tâches \#1, \#7, \#8, \#10) :} définition du protocole commun de validation (\code{src/validation.py}), sélection du meilleur modèle (\code{src/compare.py}), réentraînement final et sauvegarde sécurisée (\code{src/finalize.py}, \code{tests/test_finalize.py}), préparation de la démonstration (\code{src/demo.py}).
+  \item \textbf{Contributions de Salma SAID (tâches \#2, \#4, \#6) :} analyse exploratoire des $8\,000$ observations de développement (\code{exploration.ipynb}), construction du pipeline de régression logistique avec encodage de \code{Type} et standardisation ajustée par pli, évaluation des configurations \code{logreg-standard-ss} et \code{logreg-balanced-ss} dans MLflow et analyse de leur compromis précision/rappel.
+  \item \textbf{Contributions de Mohamed TAMZIRT (tâches \#3, \#5, \#9) :} configuration du serveur MLflow commun et du module de suivi (\code{src/tracking.py}), évaluation des configurations de forêt aléatoire (\code{rf-standard-mt} et \code{rf-balanced-mt}), vérification du rechargement par URI dans un processus isolé (\code{src/predict.py}).
+\end{itemize}
+
+\subsection{Difficultés observées et solutions apportées}
+Quatre difficultés concrètes rencontrées durant le développement ont conduit à renforcer la robustesse du code :
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Collision de noms de paramètres MLflow :} la journalisation simultanée du \code{random_state} du protocole et de celui du classifieur a provoqué l'échec d'un run de référence ; nous avons introduit le préfixe \code{model__} dans \code{src/train.py}.
+  \item \textbf{Sérialisation des pipelines scikit-learn :} un premier essai de sauvegarde du modèle final avec la sérialisation automatique des arbres a échoué avant l'évaluation sur test ; le passage explicite à \code{serialization_format="cloudpickle"} dans \code{mlflow.sklearn.log_model} a permis de sauvegarder l'ensemble prétraitement + classifieur.
+  \item \textbf{Protection contre les doubles évaluations du jeu de test :} pour éviter toute réévaluation biaisée ou perte de score en cas d'erreur réseau, \code{src/finalize.py} pose un verrou exclusif, sauvegarde localement \code{reports/final_evaluation.json} avant la journalisation distante et permet une reprise idempotente vérifiée par \code{tests/test_finalize.py}.
+  \item \textbf{Portabilité inter-environnements :} l'environnement \code{.venv} créé sous Ubuntu~24.04 n'est pas réutilisable sous Windows. Un environnement \code{.venv-win} et un verrou compatible Windows permettent d'exécuter les scripts, mais les runs historiques du rapport ne sont pas tous présents dans la base MLflow locale.
+\end{enumerate}
+
+\subsection{Conclusion et perspectives}
+Ce mini-projet nous a permis de mettre en pratique les principes fondamentaux du MLOps sur un cas concret de maintenance prédictive déséquilibrée. En combinant un protocole commun verrouillé par empreintes cryptographiques, des pipelines scikit-learn exempts de fuite de données et le suivi centralisé sous MLflow, nous avons établi une comparaison rigoureuse plaçant la forêt aléatoire standard en tête (\text{AP} $= 0{,}777846$ en validation, $0{,}782222$ sur le test final) tout en assurant la sérialisation et le rechargement exact du modèle retenu.
+
+Plusieurs pistes prolongent naturellement ce travail :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item calibrer le seuil de décision sur les probabilités hors pli du développement en fonction d'un ratio coût/bénéfice explicite entre fausse alerte et panne manquée ;
+  \item finaliser les essais réseau entre les deux ordinateurs physiques et archiver les captures MLflow et d'exécution ;
+  \item évaluer des familles complémentaires (gradient boosting ou arbres histogrammés) et déployer un serveur de suivi MLflow distant ou conteneurisé avec stockage d'artefacts partagé.
+\end{itemize}
+
+% ============================================================================
+% K. RÉFÉRENCES ET ANNEXES
+% ============================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{Références}
+
+\bibitem{matzka2020}
+Stephan Matzka,
+\textit{AI4I 2020 Predictive Maintenance Dataset},
+UCI Machine Learning Repository, 2020.
+DOI : \href{https://doi.org/10.24432/C5HS5C}{10.24432/C5HS5C}.
+
+\bibitem{ccby4}
+Creative Commons,
+\textit{Attribution 4.0 International (CC BY 4.0)},
+\url{https://creativecommons.org/licenses/by/4.0/}.
+
+\bibitem{mlflow_server}
+MLflow Documentation,
+\textit{MLflow Tracking Server Architecture},
+\url{https://mlflow.org/docs/latest/self-hosting/architecture/tracking-server/}.
+
+\bibitem{mlflow_models}
+MLflow Documentation,
+\textit{MLflow Models and \texttt{mlflow.sklearn}},
+\url{https://mlflow.org/docs/latest/ml/model/}.
+
+\bibitem{sklearn_cv}
+scikit-learn Documentation,
+\textit{\code{StratifiedKFold}, \code{average_precision_score}, \code{LogisticRegression} et \code{RandomForestClassifier}},
+\url{https://scikit-learn.org/stable/}.
+
+\bibitem{gh_cli}
+GitHub CLI Documentation,
+\textit{\texttt{gh repo create}},
+\url{https://cli.github.com/manual/gh_repo_create}.
+
+\bibitem{repo_projet}
+Salma SAID et Mohamed TAMZIRT,
+\textit{Dépôt du projet \code{ai4i-failure-detection-mlflow}},
+\url{https://github.com/TAMZIRT-MOHAMED/ai4i-failure-detection-mlflow}.
+
+\end{thebibliography}
+
+\appendix
+\section{Commandes essentielles de reproduction sous Windows}
+
+Depuis la racine du dépôt, les commandes ci-dessous utilisent Python~3.12 et PowerShell. Le serveur reste actif dans le premier terminal ; le second terminal sert aux commandes clientes. \code{src.finalize} dispose désormais d'un verrou compatible Windows, mais son exécution n'est pas incluse ici : le test final historique a déjà été évalué et le run sélectionné dans la base locale actuelle possède un autre identifiant.
+
+\begin{lstlisting}
+# 1. Création de l'environnement virtuel et installation des dépendances
+py -3.12 -m venv .venv-win
+.\.venv-win\Scripts\python.exe -m pip install -r requirements.txt
+
+# 2. Vérification du protocole commun (empreintes et effectifs des plis)
+.\.venv-win\Scripts\python.exe -m src.validation
+
+# 3. Démarrage du serveur MLflow local (Terminal 1)
+.\.venv-win\Scripts\mlflow.exe server --backend-store-uri sqlite:///mlflow.db `
+  --artifacts-destination ./mlartifacts --serve-artifacts `
+  --host 127.0.0.1 --port 5001 --workers 1
+
+# 4. Entraînement des candidats et comparaison (Terminal 2)
+$env:MLFLOW_TRACKING_URI = "http://127.0.0.1:5001"
+.\.venv-win\Scripts\python.exe -m src.train --family rf --author mt
+.\.venv-win\Scripts\python.exe -m src.train --family logreg --author ss
+.\.venv-win\Scripts\python.exe -m src.compare
+
+# 5. Consultation de l'interface : http://127.0.0.1:5001
+\end{lstlisting}
+
+\clearpage
+\section{Identifiants MLflow et empreintes de référence}
+
+Le tableau~\ref{tab:ids_refs} récapitule les empreintes SHA-256 et les identifiants de runs MLflow vérifiés dans les journaux et rapports du dépôt.
+
+\begin{table}[H]
+\centering
+\caption{Synthèse des identifiants MLflow et des empreintes SHA-256 consignés dans le projet.}
+\label{tab:ids_refs}
+\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Élément & Identifiant ou valeur vérifiée \\
+\midrule
+Expérience MLflow & \code{ai4i-failure-detection} \\
+\code{dataset_sha256} & \footnotesize\idcode{dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e} \\
+\code{cv_folds_sha256} & \footnotesize\idcode{4531b4eeb7fdbe1ffb74de275f0a9830a580033549109a50ea21309a6d4c2c29} \\
+\code{tracking-check-ss} & \idcode{75948e561b8e48c88f8dcc2438d89138} \\
+\code{tracking-check-mt} & \idcode{1b2e83bd749b416b950bb3c152258217} \\
+\code{baseline-prior} & \idcode{ad0d90d0840f435b95176c96349de8e6} \\
+\code{logreg-standard-ss} & \idcode{97112e402e604e8fa20f2c7c76bd81e8} \\
+\code{logreg-balanced-ss} & \idcode{0e2369e9edda45ec99cbde728cfd1fd8} \\
+\code{rf-balanced-mt} & \idcode{f1a90503654f4bbd8655c048e48bbdba} \\
+\code{rf-standard-mt} (sélectionné) & \idcode{e4c73e29caef4cef911629623a5d5bf4} \\
+\code{final-rf-standard-mt} & \idcode{64e55cb39e714e85a0938122fbfe8564} \\
+URI du pipeline final & \code{models:/m-202515fafd444cf8a98634f0c50441ec} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Captures MLflow et portée des figures}
+\label{annexe:captures}
+
+Les figures vectorielles du corps du rapport reprennent les valeurs exactes des fichiers \code{reports/validation.csv} et \code{reports/final_evaluation.json}. Les captures de l'interface MLflow fournies sous \code{asset2/} montrent les runs terminés, les paramètres visibles du run \code{rf-standard-mt}, quatre métriques de validation arrondies à deux décimales et un graphique de comparaison de cinq runs. Les deux captures les plus utiles ont été copiées sous \code{asset/captures_mlflow/} et intégrées dans le corps du rapport. Elles ne montrent ni les métriques du run final ni la fiche du modèle sauvegardé.
+
+Pour documenter l'interface sans répéter les mêmes chiffres, le rapport retient :
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item la liste des runs, recadrée sur le tableau, pour montrer leur présence et leur état ;
+  \item les paramètres visibles de \code{rf-standard-mt} pour illustrer la traçabilité du protocole ;
+  \item le graphique de comparaison MLflow reste disponible dans \code{asset/captures_mlflow/comparaison_runs.png}, mais n'est pas inséré : à largeur de page A4, ses libellés sont trop petits pour une lecture confortable. Les valeurs exactes figurent dans le tableau~\ref{tab:validation_results} et la figure~\ref{fig:ap_comparison}.
+\end{itemize}
+
+Les quatre barres isolées de métriques sont redondantes avec le tableau~\ref{tab:validation_results} et peu adaptées à une page A4 ; elles peuvent rester en annexe numérique. Les captures de l'évaluation finale et du modèle sauvegardé restent à fournir si l'on souhaite prouver visuellement ces étapes dans l'interface.
+
+\end{document}
