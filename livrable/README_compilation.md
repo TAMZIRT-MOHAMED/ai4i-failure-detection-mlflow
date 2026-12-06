@@ -2,9 +2,19 @@
 
 Le source est `livrable/Rapport_AI4I_MLflow_SAID_TAMZIRT.tex`. Les illustrations sont dans `asset/` ; les captures sélectionnées proviennent des fichiers originaux de `asset2/` et sont copiées dans `asset/captures_mlflow/`. Les résultats exacts sont dans `reports/validation.csv`, `reports/selection.json` et `reports/final_evaluation.json`.
 
+Le PDF le plus récent est `Rapport_AI4I_MLflow_SAID_TAMZIRT_maj.pdf`. Le fichier sans `_maj` était ouvert pendant la dernière compilation et Windows a empêché son remplacement. Une fois ce fichier fermé, depuis `livrable/` :
+
+```powershell
+Copy-Item .\Rapport_AI4I_MLflow_SAID_TAMZIRT_maj.pdf .\Rapport_AI4I_MLflow_SAID_TAMZIRT.pdf -Force
+```
+
+Le doublon `_maj` pourra alors être supprimé.
+
 ## Compiler sous Windows
 
 Depuis `livrable/`, avec MiKTeX initialisé :
+
+Le dossier `build/` est conservé vide dans Git ; ses sorties de compilation sont ignorées.
 
 ```powershell
 lualatex -interaction=nonstopmode -halt-on-error -jobname=rapport_final -output-directory=build Rapport_AI4I_MLflow_SAID_TAMZIRT.tex
